@@ -12,6 +12,7 @@ import csv
 
 import config
 
+표기통일 = {"English": "영어", "Math": "수학", "Programming": "프로그래밍"}
 
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
@@ -55,7 +56,10 @@ def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
     묶음 = 묶기(남김)
-
+    합계표 = {k: v[0] for k, v in 묶음.items()}
+    표_찍기("분류별 합계", 합계표, 단위)
+    ...
+    내보내기(합계표)
     표_찍기("분류별 합계", {k: v[0] for k, v in 묶음.items()}, 단위)
     표_찍기("분류별 건수", {k: v[1] for k, v in 묶음.items()}, "건")
     표_찍기("분류별 최댓값", {k: v[2] for k, v in 묶음.items()}, 단위)
@@ -96,6 +100,15 @@ def 표_찍기(제목, 표, 단위=""):
     print("[%s]" % 제목)
     for 분류 in sorted(표, key=lambda k: -표[k]):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
+
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
+
     분석하고_출력하기(남김, 설정)
 def 묶기(남김):
     """분류별로 [합계, 건수, 최댓값] 을 한 번에 구한다."""
